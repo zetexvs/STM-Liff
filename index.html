@@ -72,7 +72,7 @@
     // เริ่มต้นทำงาน
     document.addEventListener('DOMContentLoaded', async function() {
       // 1. Initialize LIFF
-      await liff.init({ liffId: "YOUR_LIFF_ID" });
+      await liff.init({ liffId: "2009630098-GuAznF2H" });
       if (liff.isLoggedIn()) {
         const profile = await liff.getProfile();
         userId = profile.userId;
@@ -141,7 +141,7 @@
         calendar.addEvent({
           title: taskData.taskName,
           start: startDate,
-          color: '#10B981', // สีเขียวแบบในรูป
+          color: '#10B981', 
           extendedProps: {
             details: taskData.details,
             duration: taskData.duration,
