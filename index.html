@@ -1,100 +1,162 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ระบบลงทะเบียน</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
-<body class="p-4">
+<body class="bg-gray-50 p-6 font-sans">
 
-<form id="regForm" onsubmit="submitForm(event)">
-  <input type="hidden" id="userId" name="userId"> 
-  
-  <div class="mb-3">
-    <label class="form-label">ชื่อ-นามสกุล</label>
-    <input type="text" id="fullName" class="form-control" required>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">✨ Smart Time Manager AI</h1>
+    <p class="text-gray-500">ให้ AI ช่วยจัดตารางชีวิตคุณ พร้อมแจ้งเตือนผ่าน LINE</p>
   </div>
-  <div class="mb-3">
-    <label class="form-label">อีเมล</label>
-    <input type="email" id="email" class="form-control" required>
-  </div>
-  <div class="mb-3">
-    <label class="form-label">เบอร์โทรศัพท์</label>
-    <input type="tel" id="phone" class="form-control" required>
-  </div>
-  <button type="submit" id="btnSubmit" class="btn btn-primary w-100">ส่งข้อมูล</button>
-</form>
 
-<script>
-  // =======================================================
-  // นำ Web App URL ที่ได้จาก Google Apps Script มาใส่ตรงนี้
-  // =======================================================
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbx6UbtqrS4LBaHGl6_bP8Cl8E3OO5TH8MsngaArwz7dfJ6V8qvuRqHD-sNUWFhU74Ey2Q/exec"; 
-
-  // เริ่มต้น LIFF
-  window.onload = function() {
-    initializeLiff();
-  };
-
-  function initializeLiff() {
-    liff.init({
-      liffId: "2009628411-VR5hP3xp" 
-    }).then(() => {
-      if (!liff.isLoggedIn()) {
-        liff.login({ redirectUri: window.location.href }); 
-      } else {
-        liff.getProfile().then(profile => {
-          document.getElementById('userId').value = profile.userId;
-        }).catch(err => console.error("Profile error", err));
-      }
-    }).catch((err) => {
-      console.log('LIFF Initialization failed', err);
-    });
-  }
-
-  // ฟังก์ชันส่งข้อมูล
-  function submitForm(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnSubmit');
-    const form = document.getElementById('regForm');
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
     
-    btn.disabled = true;
-    Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 col-span-1">
+      <h2 class="text-xl font-semibold mb-4">📝 เพิ่มกิจกรรมใหม่</h2>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">ชื่อกิจกรรม</label>
+          <input type="text" id="taskName" class="w-full border p-2 rounded-lg" placeholder="เช่น ทำโปรเจกต์ Python">
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gray-700 mb-1">ระยะเวลา (ชั่วโมง)</label>
+            <input type="number" id="duration" class="w-full border p-2 rounded-lg" placeholder="เช่น 2">
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-1">ความยาก (1-5)</label>
+            <select id="difficulty" class="w-full border p-2 rounded-lg">
+              <option value="1">1 - ง่ายมาก</option>
+              <option value="3" selected>3 - ปานกลาง</option>
+              <option value="5">5 - ยากมาก</option>
+            </select>
+          </div>
+        </div>
 
-    // รวบรวมข้อมูลจากฟอร์ม
-    const payload = {
-      fullName: document.getElementById('fullName').value,
-      email: document.getElementById('email').value,
-      phone: document.getElementById('phone').value,
-      userId: document.getElementById('userId').value
-    };
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">เดดไลน์</label>
+          <input type="date" id="deadline" class="w-full border p-2 rounded-lg">
+        </div>
 
-    // ส่งข้อมูลไปยัง Google Apps Script
-    fetch(GAS_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8', // ใช้ text/plain ป้องกันเรื่องข้อจำกัดของ Google (CORS)
-      },
-      body: JSON.stringify(payload)
-    })
-    .then(response => response.json())
-    .then(data => {
-      btn.disabled = false;
-      if (data.status === "success") {
-        form.reset();
-        Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: data.message });
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">รายละเอียดเพิ่มเติม</label>
+          <textarea id="details" class="w-full border p-2 rounded-lg h-24" placeholder="ใส่โน้ตย่อๆ ตรงนี้"></textarea>
+        </div>
+
+        <button onclick="submitTask()" class="w-full bg-purple-600 text-white p-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+          🤖 ให้ AI จัดตารางเวลาให้
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 col-span-2">
+      <div id="calendar"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let calendar;
+    let userId = "";
+
+    // กำหนด URL ของ Python API ของคุณ (หลังจาก Deploy แล้ว)
+    const PYTHON_API_URL = "https://your-python-api.com/schedule"; 
+
+    // เริ่มต้นทำงาน
+    document.addEventListener('DOMContentLoaded', async function() {
+      // 1. Initialize LIFF
+      await liff.init({ liffId: "YOUR_LIFF_ID" });
+      if (liff.isLoggedIn()) {
+        const profile = await liff.getProfile();
+        userId = profile.userId;
       } else {
-        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: data.message });
+        liff.login();
       }
-    })
-    .catch(error => {
-      btn.disabled = false;
-      Swal.fire({ icon: 'error', title: 'การส่งข้อมูลล้มเหลว', text: error.message });
+
+      // 2. Initialize Calendar
+      const calendarEl = document.getElementById('calendar');
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'th',
+        events: [],
+        eventClick: function(info) {
+          // โชว์กล่องรายละเอียดเมื่อคลิกที่กิจกรรม
+          Swal.fire({
+            title: info.event.title,
+            html: `<b>รายละเอียด:</b> ${info.event.extendedProps.details || 'ไม่มีรายละเอียด'}<br>
+                   <b>ระยะเวลา:</b> ${info.event.extendedProps.duration} ชั่วโมง<br>
+                   <b>ความยาก:</b> ระดับ ${info.event.extendedProps.difficulty}`,
+            icon: 'info'
+          });
+        }
+      });
+      calendar.render();
     });
-  }
-</script>
+
+    async function submitTask() {
+      const taskData = {
+        taskName: document.getElementById('taskName').value,
+        duration: document.getElementById('duration').value,
+        difficulty: document.getElementById('difficulty').value,
+        deadline: document.getElementById('deadline').value,
+        details: document.getElementById('details').value
+      };
+
+      if(!taskData.taskName) return Swal.fire('แจ้งเตือน', 'กรุณากรอกชื่อกิจกรรม', 'warning');
+
+      // แจ้งเตือนกำลังคำนวณ
+      Swal.fire({
+        title: '🤖 AI กำลังคำนวณตารางเวลา...',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      try {
+        // ส่งไปหา Python API
+        const response = await fetch(PYTHON_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(taskData)
+        });
+        const result = await response.json(); 
+        
+        // result ควรมีโครงสร้าง { startDate: 'YYYY-MM-DD' }
+        const startDate = result.startDate;
+
+        // ปิดโหลดและแจ้งเตือนความสำเร็จ
+        Swal.fire({
+          title: 'จัดตารางสำเร็จ!',
+          text: `คุณควรเริ่มทำ "${taskData.taskName}" ในวันที่ ${startDate}`,
+          icon: 'success'
+        });
+
+        // แอดลง Calendar
+        calendar.addEvent({
+          title: taskData.taskName,
+          start: startDate,
+          color: '#10B981', // สีเขียวแบบในรูป
+          extendedProps: {
+            details: taskData.details,
+            duration: taskData.duration,
+            difficulty: taskData.difficulty
+          }
+        });
+
+        // ส่งข้อมูลให้ GAS บันทึกลง Sheet และแจ้ง LINE
+        const dataToSave = { ...taskData, startDate: startDate, userId: userId };
+        google.script.run.saveAndNotify(dataToSave);
+
+      } catch (error) {
+        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถเชื่อมต่อ AI ได้', 'error');
+      }
+    }
+  </script>
 </body>
 </html>
