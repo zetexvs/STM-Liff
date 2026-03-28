@@ -72,7 +72,7 @@
     // เริ่มต้นทำงาน
     document.addEventListener('DOMContentLoaded', async function() {
       // 1. Initialize LIFF
-      await liff.init({ liffId: "https://liff.line.me/2009628411-VR5hP3xp" });
+      await liff.init({ liffId: "2009628411-VR5hP3xp" });
       if (liff.isLoggedIn()) {
         const profile = await liff.getProfile();
         userId = profile.userId;
@@ -100,63 +100,85 @@
       calendar.render();
     });
 
-    async function submitTask() {
-      const taskData = {
-        taskName: document.getElementById('taskName').value,
-        duration: document.getElementById('duration').value,
-        difficulty: document.getElementById('difficulty').value,
-        deadline: document.getElementById('deadline').value,
-        details: document.getElementById('details').value
-      };
+  <script>
+  async function submitTask() {
 
-      if(!taskData.taskName) return Swal.fire('แจ้งเตือน', 'กรุณากรอกชื่อกิจกรรม', 'warning');
+    const taskData = {
+      taskName: document.getElementById('taskName').value,
+      duration: document.getElementById('duration').value,
+      difficulty: document.getElementById('difficulty').value,
+      deadline: document.getElementById('deadline').value,
+      details: document.getElementById('details').value
+    };
 
-      // แจ้งเตือนกำลังคำนวณ
-      Swal.fire({
-        title: '🤖 AI กำลังคำนวณตารางเวลา...',
-        allowOutsideClick: false,
-        didOpen: () => { Swal.showLoading(); }
+    if(!taskData.taskName)
+      return Swal.fire('แจ้งเตือน','กรุณากรอกชื่อกิจกรรม','warning');
+
+    Swal.fire({
+      title: '🤖 AI กำลังคำนวณ...',
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+
+    let startDate;
+
+  // =====================
+  // ✅ ส่วน AI (fetch)
+  // =====================
+    try {
+      const response = await fetch(PYTHON_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(taskData)
       });
 
-      try {
-        // ส่งไปหา Python API
-        const response = await fetch(PYTHON_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(taskData)
-        });
-        const result = await response.json(); 
-        
-        // result ควรมีโครงสร้าง { startDate: 'YYYY-MM-DD' }
-        const startDate = result.startDate;
-
-        // ปิดโหลดและแจ้งเตือนความสำเร็จ
-        Swal.fire({
-          title: 'จัดตารางสำเร็จ!',
-          text: `คุณควรเริ่มทำ "${taskData.taskName}" ในวันที่ ${startDate}`,
-          icon: 'success'
-        });
-
-        // แอดลง Calendar
-        calendar.addEvent({
-          title: taskData.taskName,
-          start: startDate,
-          color: '#10B981', // สีเขียวแบบในรูป
-          extendedProps: {
-            details: taskData.details,
-            duration: taskData.duration,
-            difficulty: taskData.difficulty
-          }
-        });
-
-        // ส่งข้อมูลให้ GAS บันทึกลง Sheet และแจ้ง LINE
-        const dataToSave = { ...taskData, startDate: startDate, userId: userId };
-        google.script.run.saveAndNotify(dataToSave);
-
-      } catch (error) {
-        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถเชื่อมต่อ AI ได้', 'error');
+      if (!response.ok) {
+        throw new Error("Backend ตอบกลับ error");
       }
+
+      const result = await response.json();
+      startDate = result.startDate;
+
+    } catch (error) {
+      console.error("AI ERROR:", error);
+
+      return Swal.fire(
+        'AI ติดต่อไม่ได้',
+        error.message,
+        'error'
+      );
     }
+
+  // =====================
+  // ✅ แสดงผล (ไม่เกี่ยว AI)
+  // =====================
+    Swal.fire({
+      title: 'จัดตารางสำเร็จ!',
+      text: `เริ่มทำวันที่ ${startDate}`,
+      icon: 'success'
+    });
+
+    calendar.addEvent({
+      title: taskData.taskName,
+      start: startDate,
+      color: '#10B981'
+    });
+
+  // =====================
+  // ✅ GAS (optional)
+  // =====================
+    try {
+      const dataToSave = { ...taskData, startDate, userId };
+
+      if (typeof google !== "undefined" && google.script) {
+        google.script.run.saveAndNotify(dataToSave);
+      }
+
+    } catch (error) {
+      console.warn("GAS ERROR:", error);
+    // ไม่ต้องแจ้ง user เพราะ AI สำเร็จแล้ว
+    }
+  }
   </script>
 </body>
 </html>
