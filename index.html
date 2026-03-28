@@ -67,12 +67,12 @@
     let userId = "";
 
     // กำหนด URL ของ Python API ของคุณ (หลังจาก Deploy แล้ว)
-    const PYTHON_API_URL = "https://your-python-api.com/schedule"; 
+    const PYTHON_API_URL = "https://stm-backend-api.onrender.com/schedule"; 
 
     // เริ่มต้นทำงาน
     document.addEventListener('DOMContentLoaded', async function() {
       // 1. Initialize LIFF
-      await liff.init({ liffId: "2009630098-GuAznF2H" });
+      await liff.init({ liffId: "https://liff.line.me/2009628411-VR5hP3xp" });
       if (liff.isLoggedIn()) {
         const profile = await liff.getProfile();
         userId = profile.userId;
@@ -141,7 +141,7 @@
         calendar.addEvent({
           title: taskData.taskName,
           start: startDate,
-          color: '#10B981', 
+          color: '#10B981', // สีเขียวแบบในรูป
           extendedProps: {
             details: taskData.details,
             duration: taskData.duration,
